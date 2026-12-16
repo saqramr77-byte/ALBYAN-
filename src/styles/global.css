@@ -1475,3 +1475,92 @@ tr:last-child td {
     grid-template-columns: 1fr;
   }
 }
+
+
+/* Upcoming and cancelled lecture management */
+.schedule-management-sections {
+  margin-top: 16px;
+  padding: 16px;
+}
+
+.schedule-section-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.section-title {
+  margin: 0;
+  color: var(--text-main);
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+
+.section-note,
+.empty-state-note,
+.schedule-management-meta,
+.schedule-management-detail {
+  color: var(--text-muted);
+  font-size: 0.82rem;
+}
+
+.section-note {
+  margin: 4px 0 0;
+}
+
+.empty-state-note {
+  margin: 0;
+}
+
+.schedule-management-list {
+  display: grid;
+  gap: 10px;
+}
+
+.schedule-management-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 12px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  background: var(--bg-subtle);
+}
+
+.schedule-management-item strong {
+  color: var(--text-main);
+  font-size: 0.9rem;
+}
+
+.schedule-management-meta,
+.schedule-management-detail {
+  margin-top: 4px;
+}
+
+.schedule-management-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+
+.cancelled-item {
+  border-color: rgba(220, 38, 38, 0.35);
+  background: rgba(220, 38, 38, 0.05);
+}
+
+@media (max-width: 640px) {
+  .schedule-management-item {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .schedule-management-actions {
+    width: 100%;
+  }
+  .schedule-management-actions .btn {
+    flex: 1;
+  }
+}
