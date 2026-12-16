@@ -8,7 +8,6 @@ import {
 import { TRANSLATIONS } from "./data/translations";
 import Navbar from "./components/Navbar";
 import GlobalSearchBar from "./components/GlobalSearchBar";
-import DashboardView from "./components/DashboardView";
 import AttendanceView from "./components/AttendanceView";
 import ScheduleView from "./components/ScheduleView";
 import StudentsView from "./components/StudentsView";
@@ -30,7 +29,7 @@ function loadInitialState() {
 
 export default function App() {
   const [state, setState] = useState(loadInitialState);
-  const [activeTab, setActiveTab] = useState("dashboard");
+  const [activeTab, setActiveTab] = useState("schedule");
   const [theme, setTheme] = useState(() => window.localStorage.getItem("albayan_theme") || "light");
   const [lang, setLang] = useState(() => window.localStorage.getItem("albayan_lang") || "ar");
   const [focusNewFormSignal, setFocusNewFormSignal] = useState(0);
@@ -81,7 +80,7 @@ export default function App() {
 
   const handleSelectScheduleFilterAndFocus = (lecture) => {
     if (lecture) {
-      setExternalTimingFilter(lecture.timingStatus === "active" ? "active" : "upcoming");
+      setExternalTimingFilter(lecture.timingStatus === "active" ? "active" : "all");
       setHighlightedLectureId(lecture.id);
     }
     setActiveTab("schedule");
@@ -130,17 +129,6 @@ export default function App() {
           onSelectStudentForAttendance={handleSelectStudentForAttendance}
           onSelectLecturerFilter={handleSelectLecturerFilter}
         />
-
-        {activeTab === "dashboard" && (
-          <DashboardView
-            t={t}
-            lang={lang}
-            state={state}
-            summary={summary}
-            onSelectTab={setActiveTab}
-            onResetDemo={handleResetDemo}
-          />
-        )}
 
         {activeTab === "attendance" && (
           <AttendanceView
