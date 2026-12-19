@@ -426,7 +426,10 @@ export function normalizeState(rawParsed) {
 
     notes: lec.notes || "",
     defaultDate: lec.defaultDate || "2026-12-12",
-    timingStatus: lec.timingStatus || "upcoming"
+    timingStatus: lec.timingStatus || "upcoming",
+    activatedAt: lec.activatedAt || "",
+    cancelledReason: lec.cancelledReason || "",
+    cancelledAt: lec.cancelledAt || ""
   }));
 
   return {
