@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect, useRef, useMemo } from "react";
+import React, { useState, useEffect, useRef, useMemo } from "react";
 import { analyzeScheduleConflictsAndMetrics } from "../data/initialData";
 
 const DAYS_OPTIONS = [
@@ -99,6 +99,8 @@ export default function ScheduleView({
 }) {
   const lectures = Array.isArray(state.lectures) ? state.lectures : [];
   const lecturers = Array.isArray(state.lecturers) ? state.lecturers : [];
+  const upcomingLectures = lectures.filter((lecture) => (lecture.timingStatus || "upcoming") === "upcoming");
+  const cancelledLectures = lectures.filter((lecture) => lecture.timingStatus === "cancelled");
 
   const [lecturerFilter, setLecturerFilter] = useState("all");
   const [localSearch, setLocalSearch] = useState("");
@@ -277,6 +279,9 @@ export default function ScheduleView({
 
   const filteredLectures = useMemo(() => {
     return lectures.filter((lec) => {
+      if (lec.timingStatus === "cancelled" || (lec.timingStatus || "upcoming") === "upcoming") {
+        return false;
+      }
       if (lecturerFilter !== "all" && lec.lecturer !== lecturerFilter) {
         return false;
       }
@@ -433,6 +438,43 @@ export default function ScheduleView({
     });
   };
 
+  const handleActivateLecture = (id) => {
+    onUpdateState({
+      ...state,
+      lectures: lectures.map((item) =>
+        item.id === id ? { ...item, timingStatus: "active", activatedAt: new Date().toISOString() } : item
+      )
+    });
+    setFeedback(t.lectureActivatedSuccess);
+    setIsError(false);
+  };
+
+  const handleCancelLecture = (id) => {
+    const reason = window.prompt(t.cancelReasonPrompt, "");
+    if (reason === null) return;
+    const trimmedReason = reason.trim();
+    if (!trimmedReason) {
+      setIsError(true);
+      setFeedback(t.cancelReasonRequired);
+      return;
+    }
+    onUpdateState({
+      ...state,
+      lectures: lectures.map((item) =>
+        item.id === id
+          ? {
+              ...item,
+              timingStatus: "cancelled",
+              cancelledReason: trimmedReason,
+              cancelledAt: new Date().toISOString()
+            }
+          : item
+      )
+    });
+    setFeedback(t.lectureCancelledSuccess);
+    setIsError(false);
+  };
+
   const timingCounts = useMemo(() => {
     const upcoming = lectures.filter((l) => (l.timingStatus || "upcoming") === "upcoming").length;
     const active = lectures.filter((l) => l.timingStatus === "active").length;
@@ -465,7 +507,7 @@ export default function ScheduleView({
       <section className="hero-card">
         <div>
           <div className="hero-kicker">
-            {lang === "en" ? "Academic Schedule Management" : "إدارة الجدول الدراسي"}
+            {lang === "en" ? "Weekly Academic Schedule" : "الجدول الدراسي الأسبوعي"}
           </div>
           <h1 className="hero-title">{t.scheduleHeroTitle}</h1>
           <p className="hero-desc">{t.scheduleHeroDesc}</p>
@@ -560,13 +602,6 @@ export default function ScheduleView({
                 onClick={() => setTimingFilter("all")}
               >
                 {lang === "en" ? `All ${timingCounts.all}` : `كل المواعيد ${timingCounts.all}`}
-              </button>
-              <button
-                type="button"
-                className={`timing-pill-btn ${timingFilter === "upcoming" ? "active" : ""}`}
-                onClick={() => setTimingFilter("upcoming")}
-              >
-                {lang === "en" ? `Upcoming ${timingCounts.upcoming}` : `القادمة ${timingCounts.upcoming}`}
               </button>
               <button
                 type="button"
@@ -676,6 +711,16 @@ export default function ScheduleView({
                                         className="mini-action-link danger"
                                         onClick={(e) => {
                                           e.stopPropagation();
+                                          handleCancelLecture(lec.id);
+                                        }}
+                                      >
+                                        {t.cancelLectureBtn}
+                                      </button>
+                                      <button
+                                        type="button"
+                                        className="mini-action-link danger"
+                                        onClick={(e) => {
+                                          e.stopPropagation();
                                           handleDeleteLecture(lec.id);
                                         }}
                                       >
@@ -694,6 +739,65 @@ export default function ScheduleView({
                 </tbody>
               </table>
             </div>
+          </section>
+
+          <section className="card schedule-management-sections">
+            <div className="schedule-section-heading">
+              <div>
+                <h2 className="section-title">{t.upcomingLecturesTitle}</h2>
+                <p className="section-note">{t.upcomingLecturesNote}</p>
+              </div>
+              <span className="sidebar-count-badge">{upcomingLectures.length}</span>
+            </div>
+            {upcomingLectures.length === 0 ? (
+              <p className="empty-state-note">{t.noUpcomingLectures}</p>
+            ) : (
+              <div className="schedule-management-list">
+                {upcomingLectures.map((lec) => (
+                  <div className="schedule-management-item" key={lec.id}>
+                    <div>
+                      <strong>{lang === "en" ? lec.titleEn || lec.title : lec.title}</strong>
+                      <div className="schedule-management-meta">
+                        {lang === "en" ? lec.lecturerEn || lec.lecturer : lec.lecturer} · {lec.scheduleDay} · {lec.defaultDate} · {lec.startTime} - {lec.endTime}
+                      </div>
+                      {lec.notes && <div className="schedule-management-detail">{lec.notes}</div>}
+                    </div>
+                    <div className="schedule-management-actions">
+                      <button type="button" className="btn btn-primary" onClick={() => handleActivateLecture(lec.id)}>{t.activateLectureBtn}</button>
+                      <button type="button" className="btn btn-secondary" onClick={() => handleCancelLecture(lec.id)}>{t.cancelLectureBtn}</button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
+
+          <section className="card schedule-management-sections cancelled-section">
+            <div className="schedule-section-heading">
+              <div>
+                <h2 className="section-title">{t.cancelledLecturesTitle}</h2>
+                <p className="section-note">{t.cancelledLecturesNote}</p>
+              </div>
+              <span className="sidebar-count-badge">{cancelledLectures.length}</span>
+            </div>
+            {cancelledLectures.length === 0 ? (
+              <p className="empty-state-note">{t.noCancelledLectures}</p>
+            ) : (
+              <div className="schedule-management-list">
+                {cancelledLectures.map((lec) => (
+                  <div className="schedule-management-item cancelled-item" key={lec.id}>
+                    <div>
+                      <strong>{lang === "en" ? lec.titleEn || lec.title : lec.title}</strong>
+                      <div className="schedule-management-meta">
+                        {lang === "en" ? lec.lecturerEn || lec.lecturer : lec.lecturer} · {lec.scheduleDay} · {lec.defaultDate} · {lec.startTime} - {lec.endTime}
+                      </div>
+                      <div className="schedule-management-detail"><b>{t.cancellationReasonLabel}:</b> {lec.cancelledReason || t.noCancellationReason}</div>
+                      {lec.cancelledAt && <div className="schedule-management-detail"><b>{t.cancellationDateLabel}:</b> {new Date(lec.cancelledAt).toLocaleString(lang === "en" ? "en-US" : "ar-EG")}</div>}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
           </section>
         </div>
 

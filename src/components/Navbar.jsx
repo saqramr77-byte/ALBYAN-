@@ -14,7 +14,6 @@ export default function Navbar({
   const [hideLogo, setHideLogo] = useState(false);
 
   const navItems = [
-    { id: "dashboard", label: t.tabs.dashboard },
     { id: "schedule", label: t.tabs.schedule },
     { id: "lecturers", label: t.tabs.lecturers },
     { id: "students", label: t.tabs.students },
@@ -38,9 +37,9 @@ export default function Navbar({
           className="brand-cluster"
           role="button"
           tabIndex={0}
-          onClick={() => onSelectTab("dashboard")}
+          onClick={() => onSelectTab("schedule")}
           onKeyDown={(e) => {
-            if (e.key === "Enter" || e.key === " ") onSelectTab("dashboard");
+            if (e.key === "Enter" || e.key === " ") onSelectTab("schedule");
           }}
         >
           {!hideLogo && (
